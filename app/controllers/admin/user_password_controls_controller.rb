@@ -26,6 +26,18 @@ module Admin
       redirect_to admin_user_password_controls_path, alert: message, status: :see_other
     end
 
+    def temporary_password
+      player = Player.find(params[:id])
+      return head :forbidden if player.admin? && player != current_user
+
+      temporary = SecureRandom.alphanumeric(14)
+      player.update!(password: temporary)
+      player.update_column(:confirmation_token, nil) if player.confirmation_token.present?
+
+      flash[:temporary_password] = { "email" => player.email, "password" => temporary }
+      redirect_to admin_user_password_controls_path, status: :see_other
+    end
+
     def suspend
       player = Player.find(params[:id])
       return head :forbidden if player.admin?
