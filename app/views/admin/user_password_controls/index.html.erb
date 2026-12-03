@@ -11,6 +11,13 @@
   <p role="alert"><%= alert %></p>
 <% end %>
 
+<% if (temp = flash[:temporary_password]).present? %>
+  <p role="status">
+    Temporary password for <%= temp["email"] %>: <code><%= temp["password"] %></code>
+    (shown once; share it securely and ask the user to change it after signing in).
+  </p>
+<% end %>
+
 <table>
   <thead>
     <tr>
@@ -32,6 +39,9 @@
         <td>
           <div class="table-actions">
             <%= button_to "Reset password", reset_password_admin_user_password_control_path(player), class: "button button--small" %>
+            <% unless player.admin? && player != current_user %>
+              <%= button_to "Set temporary password", temporary_password_admin_user_password_control_path(player), class: "button button--small", form: { data: { turbo_confirm: "Replace #{player.email}'s password with a new temporary one?" } } %>
+            <% end %>
             <% if player.suspended? %>
               <%= button_to "Restore user", restore_admin_user_password_control_path(player), class: "button button--small" %>
             <% elsif !player.admin? %>

@@ -21,6 +21,7 @@ Rails.application.routes.draw do
     resources :user_suspension_events, only: [:index]
     resources :user_password_controls, only: [:index] do
       post :reset_password, on: :member
+      post :temporary_password, on: :member
       post :suspend, on: :member
       post :restore, on: :member
     end

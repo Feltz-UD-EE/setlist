@@ -245,4 +245,24 @@ class Admin::UserPasswordControlsControllerTest < ActionDispatch::IntegrationTes
     post session_url, params: { session: { email: player.email, password: "password123" } }
     assert_response :redirect
   end
+
+  test "admin sets a temporary password that works for sign in" do
+    sign_in_as(@admin)
+    post temporary_password_admin_user_password_control_url(@player)
+    assert_redirected_to admin_user_password_controls_url
+    follow_redirect!
+    temp = flash[:temporary_password] || response.body[/<code>(\w+)<\/code>/, 1]
+    temp = temp["password"] if temp.is_a?(Hash)
+    assert temp.present?
+    assert_includes response.body, temp
+    assert Player.authenticate(@player.email, temp)
+    assert_nil Player.authenticate(@player.email, "password123")
+  end
+
+  test "non admins cannot set a temporary password" do
+    sign_in_as(@player)
+    post temporary_password_admin_user_password_control_url(@admin)
+    assert_response :forbidden
+    assert Player.authenticate(@admin.email, "password123")
+  end
 end
